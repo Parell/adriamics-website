@@ -95,7 +95,8 @@ function scheduleBuild(kind) {
 function onWebsiteChange(_eventType, filename) {
   if (!filename) return scheduleBuild("full");
   const relativePath = String(filename).split("\\").join("/");
-  if (relativePath === "hidden" || relativePath.startsWith("hidden/")) return;
+  if (relativePath === "hidden/robotic-arm" || relativePath.startsWith("hidden/robotic-arm/")) return;
+  if (relativePath === "hidden" || relativePath.startsWith("hidden/")) return scheduleBuild("website");
   if (!relativePath.includes("/") && staticWebsiteFiles.has(relativePath)) {
     return scheduleBuild(`copy:${relativePath}`);
   }

@@ -70,13 +70,13 @@ function drawModeReconstruction() {
     const ctx = canvas.getContext('2d')!; ctx.scale(ratio, ratio);
     const w = rect.width, h = rect.height, left = 36, right = w - 8, top = 10, bottom = h - 16;
     const tau = Number(slider.value), harmonics = [1, 3, 5, 7, 9];
-    ctx.font = '10px system-ui'; ctx.fillStyle = '#bcb7b0'; ctx.strokeStyle = '#484848';
+    ctx.font = '10px system-ui'; ctx.fillStyle = '#657487'; ctx.strokeStyle = '#d9e1e8';
     [20, 60, 100].forEach((temp) => { const y = bottom - (temp - 20) / 80 * (bottom - top); ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke(); ctx.fillText(`${temp}°`, 2, y + 3); });
     const components = harmonics.map((n) => Array.from({ length: 181 }, (_, i) => 320 / (n * Math.PI) * Math.sin(n * Math.PI * i / 180) * Math.exp(-n * n * Math.PI * Math.PI * tau)));
-    const colors = ['#e8e2d9', '#d2a8a0', '#ffbd55', '#fb7185', '#b4d6c4'];
+    const colors = ['#2563eb', '#bf6b5e', '#b96900', '#c2415d', '#3d8163'];
     const trace = (values: number[], color: string, width: number) => { ctx.beginPath(); values.forEach((v, i) => { const x = left + (right - left) * i / 180, y = bottom - v / 80 * (bottom - top); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke(); };
     components.forEach((values, i) => trace(values, colors[i], 1.2));
-    trace(components[0].map((_, i) => components.reduce((sum, mode) => sum + mode[i], 0)), '#f4f7fb', 2.6);
+    trace(components[0].map((_, i) => components.reduce((sum, mode) => sum + mode[i], 0)), '#182433', 2.6);
     label.textContent = `Fo = ${tau.toFixed(3)}`;
   };
   slider.addEventListener('input', render); render();
@@ -120,7 +120,7 @@ const drawChart = (canvas: HTMLCanvasElement, render: (ctx: CanvasRenderingConte
 };
 const axes = (ctx: CanvasRenderingContext2D, w: number, h: number, xLabel: string) => {
   const left = 48, right = w - 14, top = 14, bottom = h - 32;
-  ctx.font = '11px system-ui'; ctx.fillStyle = '#bcb7b0'; ctx.strokeStyle = '#484848'; ctx.lineWidth = 1;
+  ctx.font = '11px system-ui'; ctx.fillStyle = '#657487'; ctx.strokeStyle = '#d9e1e8'; ctx.lineWidth = 1;
   for (let i = 0; i <= 4; i++) { const y = top + (bottom - top) * i / 4; const v = 100 - i * 20; ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke(); ctx.fillText(`${v}°`, 8, y + 4); }
   ctx.fillText(xLabel, right - 65, h - 7);
   return { left, right, top, bottom };
@@ -138,12 +138,12 @@ const draw = () => {
   summaryB.textContent = `Average: ${meanB.toFixed(1)}°C · insulated tip: ${b[b.length - 1].toFixed(1)}°C`;
   clock.textContent = `t = ${time.toFixed(1)} s`;
   timeline.value = String(time / duration);
-  drawChart(profileCanvas, (ctx, w, h) => { const box = axes(ctx, w, h, `Position (${(length * 100).toFixed(0)} cm)`); paint(ctx, a, '#e8e2d9', box); paint(ctx, b, '#ffbd55', box); });
+  drawChart(profileCanvas, (ctx, w, h) => { const box = axes(ctx, w, h, `Position (${(length * 100).toFixed(0)} cm)`); paint(ctx, a, '#2563eb', box); paint(ctx, b, '#d97706', box); });
   drawChart(meanCanvas, (ctx, w, h) => {
     const box = axes(ctx, w, h, 'Time (s)');
     const point = (t: number, temp: number) => ({ x: box.left + (box.right - box.left) * t / duration, y: box.bottom - (temp - 20) / 80 * (box.bottom - box.top) });
-    for (const [insulated, color] of [[false, '#e8e2d9'], [true, '#ffbd55']] as const) { ctx.beginPath(); for (let i = 0; i <= 160; i++) { const t = duration * i / 160, p = point(t, meanTemperature(t, insulated)); if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); } ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.stroke(); const p = point(time, meanTemperature(time, insulated)); ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill(); }
-    const y = point(0, target).y; ctx.setLineDash([4, 5]); ctx.strokeStyle = '#ff7e96'; ctx.beginPath(); ctx.moveTo(box.left, y); ctx.lineTo(box.right, y); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = '#ff9aaa'; ctx.fillText('28°C target', box.left + 5, y - 5);
+    for (const [insulated, color] of [[false, '#2563eb'], [true, '#d97706']] as const) { ctx.beginPath(); for (let i = 0; i <= 160; i++) { const t = duration * i / 160, p = point(t, meanTemperature(t, insulated)); if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); } ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.stroke(); const p = point(time, meanTemperature(time, insulated)); ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill(); }
+    const y = point(0, target).y; ctx.setLineDash([4, 5]); ctx.strokeStyle = '#c2415d'; ctx.beginPath(); ctx.moveTo(box.left, y); ctx.lineTo(box.right, y); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = '#a8324b'; ctx.fillText('28°C target', box.left + 5, y - 5);
   });
 };
 const heatColor = (temperature: number) => { const ratio = Math.max(0, Math.min(1, (temperature - 20) / 80)); const stops = [[8, 10, 40], [100, 25, 70], [205, 53, 38], [255, 225, 84]]; const x = ratio * 3, i = Math.min(2, Math.floor(x)), f = x - i; const rgb = stops[i].map((v, n) => Math.round(v + (stops[i + 1][n] - v) * f)); return `rgb(${rgb.join(',')})`; };

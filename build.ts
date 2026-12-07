@@ -4,8 +4,6 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { buildSync } from "esbuild";
-import { build as viteBuild } from "vite";
-import { shallot } from "@dylanebert/shallot/vite";
 import { fileURLToPath } from "node:url";
 import { STUDY_MANIFEST } from "./study/source/manifest.js";
 import katex from "katex";
@@ -194,16 +192,29 @@ diffusionHtml = diffusionHtml.replace(/(<script id="lesson-equations" type="appl
 if (!diffusionHtml.includes('"rendered"')) throw new Error("Could not render diffusion lesson equations with KaTeX.");
 writeFileSync(diffusionHtmlPath, diffusionHtml);
 writeFileSync(resolve(diffusionOutput, "diffusion.js"), bundleBrowserScript(resolve(website, "hidden", "diffusion", "diffusion.ts")));
-const waveDipoleOutput = resolve(hiddenOutput, "wave-dipole");
-mkdirSync(waveDipoleOutput, { recursive: true });
-await viteBuild({
-  configFile: false,
-  root: resolve(website, "hidden", "wave-dipole"),
-  base: "/hidden/wave-dipole/",
-  plugins: [shallot()],
-  publicDir: false,
-  build: { outDir: waveDipoleOutput, emptyOutDir: true, assetsInlineLimit: 0 },
+const fourierOutput = resolve(hiddenOutput, "fourier-pde");
+const fourierHtmlPath = resolve(fourierOutput, "index.html");
+let fourierHtml = readFileSync(fourierHtmlPath, "utf8");
+const equationSource = fourierHtml.match(/<script id="presentation-equations" type="application\/json">([\s\S]*?)<\/script>/);
+if (!equationSource) throw new Error("Fourier slideshow is missing its equation source.");
+const equations = JSON.parse(equationSource[1]).source;
+if (!Array.isArray(equations) || equations.some((equation) => typeof equation !== "string")) {
+  throw new Error("Fourier slideshow equation source must be an array of TeX strings.");
+}
+const usedEquations = new Set();
+fourierHtml = fourierHtml.replace(/<(div|span)([^>]*?)\sdata-equation="(\d+)"([^>]*)><\/\1>/g, (_match, tag, before, rawIndex, after) => {
+  const index = Number(rawIndex);
+  if (equations[index] === undefined) throw new Error(`Fourier slideshow references missing equation ${index}.`);
+  usedEquations.add(index);
+  const rendered = katex.renderToString(equations[index], { displayMode: tag === "div", throwOnError: true, output: "html" });
+  return `<${tag}${before}${after}>${rendered}</${tag}>`;
 });
+if (usedEquations.size !== equations.length || /data-equation="\d+"/.test(fourierHtml)) {
+  throw new Error("Fourier slideshow equation placeholders do not match their TeX source.");
+}
+fourierHtml = fourierHtml.replace(equationSource[0], "");
+writeFileSync(fourierHtmlPath, fourierHtml);
+writeFileSync(resolve(fourierOutput, "presentation.js"), bundleBrowserScript(resolve(website, "hidden", "fourier-pde", "presentation.ts")));
 
 mkdirSync(resolve(output, "assets"), { recursive: true });
 for (const asset of ["favicon.png", "image-1.webp", "image-2.webp", "image-3.webp"]) {

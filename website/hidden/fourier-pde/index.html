@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="description" content="A guided Fourier-transform method for solving PDEs, taught through Gaussian pulse dispersion in a lossless fiber." />
+  <title>Gaussian Pulse Dispersion</title>
+  <link rel="stylesheet" href="/website.css" />
+  <link rel="stylesheet" href="/study/katex/katex.min.css" />
+  <link rel="stylesheet" href="/hidden/fourier-pde/presentation.css" />
+  <script defer src="/hidden/fourier-pde/presentation.js"></script>
+</head>
+<body class="fourier-page">
+  <a class="skip-link" href="#presentation">Skip to presentation</a>
+  <div class="fourier-deck">
+    <div class="deck-frame">
+      <main id="presentation" class="deck-main" aria-label="Fourier-transform presentation">
+        <div class="slide-stage" aria-live="polite">
+          <section class="slide slide--opening is-active" data-slide="0" aria-labelledby="slide-title-1">
+            <div class="slide-heading">
+              <h1 id="slide-title-1">Why does a laser pulse spread in a lossless fiber?</h1>
+              <p class="slide-lede">Group velocity dispersion changes the relative phase of each frequency. The pulse broadens without losing energy.</p>
+            </div>
+            <div class="opening-grid">
+              <figure class="pulse-figure">
+                <div class="figure-heading"><span>PULSE THROUGH THE FIBER</span><span id="intro-distance">z = 0.0 L<sub>D</sub></span></div>
+                <canvas id="intro-pulse" aria-label="Animation of a Gaussian pulse broadening as it propagates without losing energy"></canvas>
+                <div class="plot-legend"><span><i class="legend-input"></i>input</span><span><i class="legend-output"></i>propagating pulse</span></div>
+                <figcaption>Width grows · peak falls · energy stays constant</figcaption>
+              </figure>
+              <div class="intro-side">
+                <div class="fiber-schematic" role="img" aria-label="A narrow pulse enters a lossless optical fiber and exits broader">
+                  <div class="schematic-pulse schematic-pulse--narrow"><span>INPUT</span><svg viewBox="0 0 100 64" aria-hidden="true"><path class="schematic-axis" d="M6 54H94" /><path class="schematic-area schematic-area--input" d="M8 54C31 54 39 12 50 12S69 54 92 54Z" /><path class="schematic-curve schematic-curve--input" d="M8 54C31 54 39 12 50 12S69 54 92 54" /></svg></div>
+                  <div class="fiber-core"><b>OPTICAL FIBER</b><span>lossless · β₂ ≠ 0</span><i aria-hidden="true">z →</i></div>
+                  <div class="schematic-pulse schematic-pulse--wide"><span>OUTPUT</span><svg viewBox="0 0 100 64" aria-hidden="true"><path class="schematic-axis" d="M6 54H94" /><path class="schematic-area schematic-area--output" d="M8 54C25 54 34 27 50 27S75 54 92 54Z" /><path class="schematic-curve schematic-curve--output" d="M8 54C25 54 34 27 50 27S75 54 92 54" /></svg></div>
+                </div>
+                <div class="intro-cause"><span>CAUSE</span><b>Frequency-dependent phase</b></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="slide" data-slide="1" aria-labelledby="slide-title-2" hidden>
+            <div class="slide-heading">
+              <h1 id="slide-title-2">Choose a transform from the domain.</h1>
+              <p class="slide-lede">The domain and boundary conditions tell you which transform will simplify the PDE.</p>
+            </div>
+            <div class="transform-strategy">
+              <div class="transform-pipeline" aria-label="Fourier transform maps the time-domain field to its frequency-domain spectrum">
+                <div class="pipeline-step"><span>TIME DOMAIN</span><div class="domain-symbol" data-equation="24"></div></div>
+                <span class="pipeline-arrow"><b>Fourier in t</b><i aria-hidden="true">→</i></span>
+                <div class="pipeline-step"><span>FREQUENCY DOMAIN</span><div class="domain-symbol" data-equation="25"></div></div>
+              </div>
+              <div class="transform-guide">
+                <p class="card-label">COMMON TRANSFORM CHOICES</p>
+                <dl>
+                  <div><dt>Whole line</dt><dd>Fourier transform</dd></div>
+                  <div><dt>Finite interval</dt><dd>Fourier series or eigenfunctions</dd></div>
+                  <div><dt>Initial-value evolution</dt><dd>Laplace transform</dd></div>
+                </dl>
+              </div>
+            </div>
+            <div class="example-strip"><span>THIS PROBLEM</span><p>Time t spans the real line: transform t and keep z as the evolution variable.</p></div>
+          </section>
+
+          <section class="slide" data-slide="2" aria-labelledby="slide-title-3" hidden>
+            <div class="slide-heading">
+              <h1 id="slide-title-3">Transform time to reduce the PDE.</h1>
+              <p class="slide-lede">Transform <span class="time-color">t</span>; keep propagation distance <span class="space-color">z</span>.</p>
+            </div>
+            <div class="identity-row">
+              <article class="identity-card"><span class="card-label">FIRST DERIVATIVE</span><div class="equation" data-equation="0"></div></article>
+              <article class="identity-card"><span class="card-label">SECOND DERIVATIVE</span><div class="equation" data-equation="1"></div></article>
+            </div>
+            <p class="transform-convention">Transform convention: <span class="inline-equation" data-equation="2"></span></p>
+            <div class="transform-derivation">
+              <div class="derivation-label"><span>THE DISPERSION EQUATION</span><span class="domain-chip time-chip">TIME DOMAIN</span></div>
+              <div class="equation equation--large" data-equation="3"></div>
+              <div class="transform-arrow"><span aria-hidden="true">↓</span><b>ℱ<sub>t</sub> · use the second-derivative identity</b></div>
+              <div class="derivation-label"><span>THE TRANSFORMED EQUATION</span><span class="domain-chip frequency-chip">FREQUENCY DOMAIN</span></div>
+              <div class="equation equation--large equation--result" data-equation="4"></div>
+            </div>
+            <aside class="exam-tip"><span>EXAM TIP</span><p>Transform the variable with the derivatives; keep the evolution variable.</p></aside>
+          </section>
+
+          <section class="slide" data-slide="3" aria-labelledby="slide-title-4" hidden>
+            <div class="slide-heading">
+              <h1 id="slide-title-4">Solve the ODE with initial data.</h1>
+              <p class="slide-lede">Each frequency evolves independently.</p>
+            </div>
+            <div class="ode-grid">
+              <article class="ode-card">
+                <span class="card-label">GENERAL PATTERN</span>
+                <div class="equation equation--medium" data-equation="5"></div>
+                <div class="equation equation--solution" data-equation="6"></div>
+                <p>The transformed initial condition sets each frequency's value at z = 0.</p>
+              </article>
+              <article class="gaussian-card">
+                <span class="card-label">GAUSSIAN TRANSFORM PAIR</span>
+                <div class="equation equation--medium" data-equation="7"></div>
+                <p>A Gaussian transforms to a Gaussian, so the inverse is analytic.</p>
+                <div class="initial-condition"><span class="domain-chip initial-chip">INITIAL CONDITION</span><div class="equation" data-equation="8"></div><div class="equation equation--small" data-equation="9"></div></div>
+              </article>
+            </div>
+            <div class="spectral-result"><span class="card-label">SPECTRUM AT DISTANCE z</span><div class="equation equation--large" data-equation="10"></div></div>
+          </section>
+
+          <section class="slide" data-slide="4" aria-labelledby="slide-title-5" hidden>
+            <div class="slide-heading">
+              <h1 id="slide-title-5">Invert and read the pulse width.</h1>
+              <p class="slide-lede">The pulse stays Gaussian; its width changes with distance.</p>
+            </div>
+            <div class="inverse-block">
+              <div class="derivation-label"><span>COMBINE EXPONENTS</span><span class="domain-chip frequency-chip">STEP 06 · INVERSE ℱ<sub>t</sub></span></div>
+              <div class="equation equation--medium" data-equation="11"></div>
+              <div class="equation equation--small amplitude-result" data-equation="12"></div>
+            </div>
+            <div class="intensity-result">
+              <div><span class="card-label">PHYSICAL INTENSITY · I = |A|²</span><div class="equation equation--large" data-equation="13"></div></div>
+              <div class="width-formula"><span class="card-label">PULSE WIDTH</span><div class="equation equation--large" data-equation="14"></div></div>
+            </div>
+            <p class="solution-check"><strong>CHECK AT z = 0</strong><span class="inline-equation" data-equation="15"></span></p>
+            <div class="meaning-grid" aria-label="Meaning of solution terms">
+              <div><span class="meaning-symbol" data-equation="16"></span><p>Peak intensity falls</p></div>
+              <div><span class="meaning-symbol" data-equation="17"></span><p>Pulse width grows</p></div>
+              <div><span class="meaning-symbol" data-equation="18"></span><p>Gaussian shape stays</p></div>
+              <div><span class="meaning-symbol" data-equation="19"></span><p>Spectral phase changes; no loss</p></div>
+            </div>
+          </section>
+
+          <section class="slide" data-slide="5" aria-labelledby="slide-title-6" hidden>
+            <div class="slide-heading">
+              <h1 id="slide-title-6">When does the pulse width double?</h1>
+              <p class="slide-lede">Use the width formula to find the distance.</p>
+            </div>
+            <div class="simulation-grid">
+              <div class="simulation-panel">
+                <div class="figure-heading"><span>NORMALIZED INTENSITY · LIVE PROPAGATION</span><output id="sim-width">T/T₀ = 1.00</output></div>
+                <canvas id="propagation-chart" aria-label="Live simulation of Gaussian pulse intensity as its width changes during propagation"></canvas>
+                <div class="sim-controls"><label for="distance-slider">NORMALIZED DISTANCE <span>q = |β₂|z/T₀²</span></label><input id="distance-slider" type="range" min="0" max="4" step="0.01" value="0" /><div class="slider-endpoints"><span>z = 0</span><output id="sim-distance">q = 0.00</output><span>q = 4</span></div><button class="play-sim" id="play-sim" type="button" aria-pressed="false">▶ <span>Animate propagation</span></button></div>
+              </div>
+              <div class="question-panel">
+                <p class="eyebrow">QUESTION</p>
+                <span class="equation equation--medium question-equation" data-equation="20"></span>
+                <button class="reveal-button" id="reveal-distance" type="button" aria-expanded="false">Reveal the distance <span aria-hidden="true">↓</span></button>
+                <div class="answer-reveal" id="distance-answer" hidden><p>Substitute into the width formula:</p><div class="equation equation--medium" data-equation="21"></div><div class="equation equation--answer" data-equation="22"></div></div>
+                <div class="concept-check"><p>Halve the initial duration. How does the doubling distance change?</p><p class="duration-answer">It becomes one-fourth as large: <span class="inline-equation" data-equation="23"></span>.</p></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <nav class="deck-controls" aria-label="Presentation controls">
+          <button class="nav-button" id="previous-slide" type="button" aria-label="Previous slide">← <span>BACK</span></button>
+          <div class="slide-dots" id="slide-dots" aria-label="Choose a slide"></div>
+          <button class="nav-button nav-button--next" id="next-slide" type="button">NEXT <span aria-hidden="true">→</span></button>
+        </nav>
+      </main>
+    </div>
+  </div>
+  <script id="presentation-equations" type="application/json">{"source":["\\textcolor{#82b8ff}{\\mathcal{F}_t\\{u_t\\}}=\\textcolor{#ffad69}{i\\omega\\hat{u}}","\\textcolor{#82b8ff}{\\mathcal{F}_t\\{u_{tt}\\}}=\\textcolor{#ffad69}{-\\omega^2\\hat{u}}","\\textcolor{#ffad69}{\\hat{u}(\\omega)=\\int_{-\\infty}^{\\infty}u(t)e^{-i\\omega t}\\,dt},\\quad\\text{inverse: }e^{+i\\omega t}","\\textcolor{#82b8ff}{\\frac{\\partial A}{\\partial z}=-\\frac{i\\beta_2}{2}\\frac{\\partial^2 A}{\\partial t^2}}","\\textcolor{#ffad69}{\\frac{d\\hat{A}}{dz}=\\frac{i\\beta_2\\omega^2}{2}\\hat{A}}","\\frac{dy}{dx}=ky\\quad\\Longrightarrow\\quad y(x)=y(0)e^{kx}","\\textcolor{#ffad69}{\\hat{A}(z,\\omega)}=\\textcolor{#91d7a6}{\\hat{A}(0,\\omega)}\\,\\textcolor{#ffad69}{e^{i\\beta_2\\omega^2z/2}}","\\textcolor{#82b8ff}{e^{-at^2}}\\quad\\xleftrightarrow{\\;\\mathcal{F}\\;}\\quad\\textcolor{#ffad69}{\\sqrt{\\frac{\\pi}{a}}e^{-\\omega^2/(4a)}}","\\textcolor{#91d7a6}{A(0,t)=\\sqrt{I_0}\\,e^{-t^2/(2T_0^2)}}","\\textcolor{#91d7a6}{\\hat{A}(0,\\omega)=\\sqrt{2\\pi}T_0\\sqrt{I_0}\\,e^{-\\omega^2T_0^2/2}}","\\begin{aligned}\\textcolor{#ffad69}{\\hat{A}(z,\\omega)}&=\\textcolor{#91d7a6}{\\sqrt{2\\pi}T_0\\sqrt{I_0}\\,e^{-\\omega^2T_0^2/2}}\\\\&\\quad\\times\\textcolor{#ffad69}{e^{i\\beta_2\\omega^2z/2}}\\end{aligned}","\\textcolor{#ffad69}{-\\frac{\\omega^2T_0^2}{2}+\\frac{i\\beta_2\\omega^2z}{2}=-\\frac{\\omega^2(T_0^2-i\\beta_2z)}{2}}","\\begin{aligned}\\textcolor{#82b8ff}{A(z,t)}&=\\frac{\\sqrt{I_0}T_0}{\\sqrt{T_0^2-i\\beta_2z}}\\\\&\\quad\\times\\exp\\!\\left[-\\frac{t^2}{2(T_0^2-i\\beta_2z)}\\right]\\end{aligned}","\\textcolor{#82b8ff}{I(z,t)}=I_0\\frac{T_0}{T(z)}\\exp\\!\\left[-\\frac{t^2}{T(z)^2}\\right]","\\textcolor{#82b8ff}{T(z)=T_0\\sqrt{1+\\left(\\frac{\\beta_2z}{T_0^2}\\right)^2}}","\\textcolor{#82b8ff}{T(0)=T_0},\\quad \\text{so }\\textcolor{#82b8ff}{I(0,t)=I_0e^{-t^2/T_0^2}}","\\textcolor{#82b8ff}{\\frac{T_0}{T(z)}}","\\textcolor{#82b8ff}{T(z)}","\\textcolor{#82b8ff}{e^{-t^2/T^2}}","\\textcolor{#ffad69}{e^{i\\beta_2\\omega^2z/2}}","\\textcolor{#82b8ff}{T(z)=2T_0}","2=\\sqrt{1+\\left(\\frac{\\beta_2z}{T_0^2}\\right)^2}","\\textcolor{#ffad69}{z_{\\mathrm{double}}=\\frac{\\sqrt{3}T_0^2}{|\\beta_2|}}","\\textcolor{#91d7a6}{z_{\\mathrm{double}}\\propto T_0^2}","\\textcolor{#82b8ff}{A(z,t)}","\\textcolor{#ffad69}{\\hat{A}(z,\\omega)}"]}</script>
+</body>
+</html>
